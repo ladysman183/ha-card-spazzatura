@@ -1,8 +1,8 @@
+![Anteprima della card](neutro.jpg)
+
 # 🗑️ Card Raccolta Differenziata per Home Assistant
 
 **Una card per la dashboard di Home Assistant che ti dice cosa buttare domani**, ti manda una notifica la sera prima e ti mostra i prossimi ritiri. Funziona con il calendario di qualsiasi comune italiano: basta modificare un solo file.
-
-![Anteprima della card](neutro.jpg)
 
 [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ladysman183)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-41BDF5?logo=homeassistant&logoColor=white)
