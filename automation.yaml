@@ -1,17 +1,42 @@
-alias: "Raccolta Rifiuti: Promemoria Serale"
-description: "Invia notifica serale ed attiva lo stato di promemoria se c'è spazzatura da portare fuori."
-trigger:
+# =====================================================================
+#  AUTOMAZIONE: promemoria serale della spazzatura
+#  - alle 20:00, se domani passa qualcosa: notifica + accende il promemoria
+#  - a mezzanotte spegne il promemoria (la card riparte da zero)
+#  Incollala in: Impostazioni > Automazioni > Crea > tre puntini > Modifica in YAML
+#  Lascia l'alias così com'è: la card cerca automation.spazzatura_promemoria_serale
+# =====================================================================
+alias: "Spazzatura: promemoria serale"
+description: Avvisa la sera prima del ritiro e accende il promemoria della card
+triggers:
   - trigger: time
-    at: "20:00:00"
-condition:
-  - condition: template
-    value_template: "{{ states('sensor.spazzatura_domani') not in ['Nessuno', 'none', 'unavailable', 'unknown'] }}"
-action:
-  - action: notify.notify
-    data:
-      title: "Raccolta Differenziata 🗑️"
-      message: "Ricordati di portare fuori: {{ states('sensor.spazzatura_domani') }}"
-  - action: input_boolean.turn_on
-    target:
-      entity_id: input_boolean.spazzatura_da_portare_fuori
+    at: "20:00:00"          # <-- CAMBIA QUI l'orario (ricordati anche ora_promemoria nella card)
+    id: sera
+  - trigger: time
+    at: "00:00:00"
+    id: reset
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: sera
+          - condition: template
+            value_template: >-
+              {{ states('sensor.spazzatura_domani') not in ['Nessuno', 'unknown', 'unavailable'] }}
+        sequence:
+          # <-- CAMBIA QUI: es. notify.mobile_app_iphone_di_mario per un solo telefono
+          - action: notify.notify
+            data:
+              title: Raccolta Differenziata 🗑️
+              message: "Stasera porta fuori: {{ states('sensor.spazzatura_domani') }}"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.spazzatura_da_portare_fuori
+      - conditions:
+          - condition: trigger
+            id: reset
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.spazzatura_da_portare_fuori
 mode: single

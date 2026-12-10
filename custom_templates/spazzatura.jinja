@@ -1,0 +1,62 @@
+{#- ==================================================================
+    CALENDARIO RACCOLTA DIFFERENZIATA
+    Questo è l'UNICO file da modificare per adattare la card al tuo comune.
+    Va messo in:  /config/custom_templates/spazzatura.jinja
+    Dopo ogni modifica: Strumenti per sviluppatori > YAML >
+    "Template personalizzati di Jinja2" (Ricarica), oppure riavvia HA.
+
+    Funzioni disponibili:
+      raccolta(1)  -> cosa si ritira tra 1 giorno (domani), es. "Umido e Verde"
+      prossimi(2)  -> i prossimi 2 ritiri dopo domani, es. "Lun 14|Umido;Gio 17|Umido e Verde"
+    ================================================================== -#}
+
+{%- macro raccolta(giorni=1) -%}
+  {#- ---------- MODIFICA QUI: date di riferimento ----------
+      RIF_ALTERNE: un LUNEDÌ di una settimana in cui passa il SECCO
+                   (le settimane "alterne" partono da qui)
+      RIF_VETRO:   un giorno in cui è passato il VETRO
+                   (il vetro torna ogni 4 settimane da questa data)      -#}
+  {%- set RIF_ALTERNE = '2026-07-06' -%}
+  {%- set RIF_VETRO   = '2026-06-30' -%}
+  {%- set OGNI_QUANTE_SETTIMANE_VETRO = 4 -%}
+
+  {%- set giorno = now() + timedelta(days=giorni) -%}
+  {%- set sett = ((giorno - (RIF_ALTERNE | as_datetime | as_local)).days / 7) | int -%}
+  {%- set settimana_a = sett % 2 == 0 -%}
+  {%- set sett_v = ((giorno - (RIF_VETRO | as_datetime | as_local)).days / 7) | int -%}
+  {%- set turno_vetro = sett_v % OGNI_QUANTE_SETTIMANE_VETRO == 0 -%}
+  {%- set g = giorno.weekday() -%}  {#- 0=lunedì ... 6=domenica -#}
+
+  {#- ---------- MODIFICA QUI: cosa passa ogni giorno ----------
+      Scrivi i nomi con queste parole, così la card trova colori e immagini:
+      Umido, Secco, Plastica, Carta, Vetro, Verde.  "Nessuno" = niente.      -#}
+  {%- if g == 0 -%}
+    {#- Lunedì: Umido sempre + Secco a settimane alterne -#}
+    {{- 'Umido' if settimana_a else 'Umido e Secco' -}}
+  {%- elif g == 1 -%}
+    {#- Martedì: Vetro ogni 4 settimane -#}
+    {{- 'Vetro' if turno_vetro else 'Nessuno' -}}
+  {%- elif g == 2 -%}
+    {#- Mercoledì: Carta a settimane alterne -#}
+    {{- 'Carta e Cartone' if settimana_a else 'Nessuno' -}}
+  {%- elif g == 3 -%}
+    {#- Giovedì: Umido e Verde sempre + Plastica a settimane alterne -#}
+    {{- 'Umido e Verde' if settimana_a else 'Umido, Plastica e Verde' -}}
+  {%- else -%}
+    Nessuno
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro prossimi(quanti=2) -%}
+  {#- Cerca nei 14 giorni dopo domani i prossimi ritiri (salta i "Nessuno") -#}
+  {%- set giorni_it = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'] -%}
+  {%- set ns = namespace(lista=[]) -%}
+  {%- for i in range(2, 16) -%}
+    {%- set cosa = raccolta(i) | trim -%}
+    {%- if cosa != 'Nessuno' and ns.lista | count < quanti -%}
+      {%- set d = now() + timedelta(days=i) -%}
+      {%- set ns.lista = ns.lista + [giorni_it[d.weekday()] ~ ' ' ~ d.day ~ '|' ~ cosa] -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {{- ns.lista | join(';') -}}
+{%- endmacro -%}
