@@ -1,4 +1,4 @@
-![Anteprima della card](neutro.jpg)
+<p align="center"><img src="spazzatura.gif" width="420" alt="Card raccolta differenziata animata"></p>
 
 # 🗑️ Card Raccolta Differenziata per Home Assistant
 
