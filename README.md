@@ -134,6 +134,7 @@ Prossimi: {{ prossimi(4) }}
 - ⏰ **[Ulanzi TC001 / AWTRIX NG + Home Assistant](https://github.com/ladysman183/ulanzi-awtrix-ng-home-assistant)**: mostra sull'orologio LED il bidone di domani con i colori giusti, usando lo stesso `sensor.spazzatura_domani`
 - 💧 **[Contatore acqua smart](https://github.com/ladysman183/contatore-acqua-smart)**: i consumi d'acqua di casa in Home Assistant con un ESP32-C3
 - 🌡️ **[Card temperature di casa](https://github.com/ladysman183/ha-card-temperature)**: tutte le temperature di casa in un pulsante animato, 4 stili
+- 📬 **[Cassetta della posta smart](https://github.com/ladysman183/ha-card-posta)**: sai subito quando arriva la posta
 
 ---
 
